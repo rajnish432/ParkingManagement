@@ -33,7 +33,7 @@ namespace ParkingManagement.Controllers
             bool success = await _parkingService.VehicleCheckIn(userId, bookingDTO);
 
             if (!success)
-                return BadRequest("Parking space unavailable.");
+                return Ok("Parking space unavailable.");
             return Ok("Vehicle Parked");
         }
 
@@ -41,10 +41,11 @@ namespace ParkingManagement.Controllers
         public async Task<IActionResult> CheckOutVehicle(int bookingId)
         {
             decimal amount = await _parkingService.CheckOut(bookingId);
-
-            return Ok(new { TotalCharge = amount });
+            if (amount > 0) {
+                return Ok(new { TotalCharge = amount, parkingStatus = "Vehicle removed from parking." });
+            }
+            return Ok(new { TotalCharge = amount, parkingStatus = "No vehicle found." });
         }
-
-
     }
+
 }
